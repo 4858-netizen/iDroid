@@ -42,6 +42,7 @@
     <string name="gpu_checking">Checking the GPU…</string>
     <string name="gpu_ok">The GPU can draw for iOS.</string>
     <string name="gpu_apps">The GPU can draw the faces and apps of the watch; the screen is put together on the processor.</string>
+    <string name="gpu_apps_phone">The GPU passed only the reduced check: apps can use it, and the processor puts the screen together. Not yet proven on this kind of GPU.</string>
     <string name="gpu_no_host">This build of the app has no GPU support: iOS will draw on the processor.</string>
     <string name="gpu_refused">The GPU cannot draw for iOS: iOS will draw on the processor (slower).</string>
     <string name="gpu_detail_missing">The GPU probe detail was not recorded.</string>
@@ -113,7 +114,7 @@
     <string name="notification_channel">Firmware download</string>
     <string name="notification_title">Downloading the iOS firmware</string>
     <!-- Installing an IPA file shared to iDroid or opened with it (InstallActivity, Installer). -->
-    <string name="ipa_target">Install in iOS</string>
+    <string name="ipa_target">Install in iOS (Mali)</string>
     <string name="ipa_not_ipa">Not an IPA file: %1$s</string>
     <string name="ipa_not_zip">%1$s is not an IPA file (not a ZIP archive).</string>
     <string name="ipa_no_payload">%1$s has no app in it (no Payload folder).</string>
@@ -132,6 +133,10 @@
     <string name="settings_title">Settings</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_update">Check for updates</string>
+    <string name="settings_gpu">Graphics mode (restart iOS to apply)</string>
+    <string name="settings_gpu_auto">Automatic (safe): on a limited GPU, apps only</string>
+    <string name="settings_gpu_full">Experimental: whole screen on the GPU</string>
+    <string name="settings_gpu_off">Processor only</string>
     <string name="settings_device">Device</string>
     <string name="settings_device_current">running now</string>
     <string name="settings_device_switch">Switch to %1$s?</string>

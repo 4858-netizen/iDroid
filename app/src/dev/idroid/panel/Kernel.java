@@ -71,7 +71,7 @@ final class Kernel {
         boolean phone = Device.current(c) == Device.PHONE;
         java.util.List<String> gpu = Gpu.start(c, home);
         cmd.addAll(gpu);
-        if (phone && gpu.isEmpty()) {
+        if (phone && (gpu.isEmpty() || gpu.contains("backboardd"))) {
             // Drawn on the CPU, going Home from an app can abort backboardd ("found !=
             // slist->end ()", push_surface, ogl-context.cpp, under
             // CA::OGL::AsynchronousNode::retain_surface), and SpringBoard starts again. It
@@ -83,7 +83,8 @@ final class Kernel {
             cmd.add("--guest-env");
             cmd.add("CA_DISABLE_ASYNCHRONOUS=1");
         }
-        if (override == null && port != PanelLink.PORT) {
+        // Always said: ikernel's own default (27042) is not this app's.
+        if (override == null) {
             cmd.add("--panel-port");
             cmd.add(String.valueOf(port));
         }

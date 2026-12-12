@@ -40,6 +40,7 @@
     <string name="gpu_checking">正在检测 GPU…</string>
     <string name="gpu_ok">GPU 可以为 iOS 绘制。</string>
     <string name="gpu_apps">GPU 可以绘制手表的表盘和应用；屏幕由处理器合成。</string>
+    <string name="gpu_apps_phone">GPU 只通过了精简检测：应用可用 GPU，屏幕由处理器合成。此类 GPU 尚未验证。</string>
     <string name="gpu_no_host">这个版本的 App 不带 GPU 支持：iOS 将用处理器绘制。</string>
     <string name="gpu_refused">GPU 无法为 iOS 绘制：iOS 将用处理器绘制（较慢）。</string>
     <string name="gpu_detail_missing">没有记录 GPU 检测的详情。</string>
@@ -111,7 +112,7 @@
     <string name="notification_channel">固件下载</string>
     <string name="notification_title">正在下载 iOS 固件</string>
     <!-- 安装分享给 iDroid 或用它打开的 IPA 文件（InstallActivity、Installer）。 -->
-    <string name="ipa_target">安装到 iOS</string>
+    <string name="ipa_target">安装到 iOS（Mali）</string>
     <string name="ipa_not_ipa">不是 IPA 文件：%1$s</string>
     <string name="ipa_not_zip">%1$s 不是 IPA 文件（不是 ZIP 压缩包）。</string>
     <string name="ipa_no_payload">%1$s 里没有 App（缺少 Payload 文件夹）。</string>
@@ -130,6 +131,10 @@
     <string name="settings_title">设置</string>
     <string name="settings_version">版本 %1$s</string>
     <string name="settings_update">检查更新</string>
+    <string name="settings_gpu">图形模式（重启 iOS 后生效）</string>
+    <string name="settings_gpu_auto">自动（安全）：受限的 GPU 仅用于应用</string>
+    <string name="settings_gpu_full">实验：整个屏幕使用 GPU</string>
+    <string name="settings_gpu_off">仅处理器</string>
     <string name="settings_device">设备</string>
     <string name="settings_device_current">当前运行</string>
     <string name="settings_device_switch">切换到 %1$s？</string>

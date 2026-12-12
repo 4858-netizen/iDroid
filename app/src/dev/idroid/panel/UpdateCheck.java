@@ -62,7 +62,11 @@ final class UpdateCheck {
     private UpdateCheck() {}
 
     /** At a start of the app (an activity's onCreate): a newer release the user has not put off is offered. */
+    /** Off in iDroid Mali: the releases are the official app's. */
+    static final boolean ENABLED = false;
+
     static void onLaunch(Activity a) {
+        if (!ENABLED) return;
         showOn = new java.lang.ref.WeakReference<>(a);
         if (launched) {
             showPending();

@@ -31,13 +31,38 @@ import java.util.zip.ZipFile;
 final class Gpu {
     private static final String TAG = "iDroid";
     /** The host's socket, in the abstract namespace: this app's processes alone may connect. */
-    private static final String SOCKET = "@dev.idroid.panel.gpu";
+    private static final String SOCKET = "@dev.idroid.mali.gpu";
     /** The Metal bundle: the phone's, and the same marked as watchOS's for the watch. */
     private static final String BUNDLE = "assets/gpu/reims-graphics.bundle/";
     private static final String WATCH_BUNDLE = "assets/gpu-watch/reims-graphics.bundle/";
     /** The GPU's host, as the package carries it. */
     static final String HOST = "libgpuhost.so";
     static final String[] PROGRAMS = {HOST, "libreims_vgpu_compile.so", "libidroidrelay.so"};
+
+    /** Beside the root: the GPU choice made in the settings; no file is AUTO. */
+    private static final String MODE = "gpu-mode";
+
+    /**
+     * AUTO: the whole screen on the GPU where the driver is over the floor; where it is only
+     * over the small floor (floor.rs, `small`), apps on the GPU and the window server on the
+     * CPU. FULL: as AUTO, but under the small floor a phone's window server is put on the GPU
+     * too (experimental: what the translator refuses there, it refuses). OFF: the CPU.
+     */
+    enum Mode { AUTO, FULL, OFF }
+
+    static Mode mode(File home) {
+        List<String> l = Kernel.lines(new File(home, MODE));
+        if (l.contains("off")) return Mode.OFF;
+        if (l.contains("full")) return Mode.FULL;
+        return Mode.AUTO;
+    }
+
+    static void setMode(File home, Mode m) throws IOException {
+        try (OutputStream out = new FileOutputStream(new File(home, MODE))) {
+            out.write((m.name().toLowerCase(java.util.Locale.ROOT) + "\n")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
 
     private Gpu() { }
 
@@ -66,7 +91,10 @@ final class Gpu {
     static List<String> start(Context c, File home) {
         String libs = c.getApplicationInfo().nativeLibraryDir;
         File host = new File(libs, HOST);
-        if (!host.exists() || new File(home, "no-gpu").exists()) return Collections.emptyList();
+        Mode mode = mode(home);
+        if (!host.exists() || new File(home, "no-gpu").exists() || mode == Mode.OFF) {
+            return Collections.emptyList();
+        }
         File dir = new File(home, "gpu"), log = new File(home, "gpu-host.log");
         new File(dir, "tmp").mkdirs();
         try {
@@ -77,7 +105,8 @@ final class Gpu {
             log.delete();
             boolean watch = Device.current(c) == Device.WATCH;
             boolean stuck = false;
-            for (int pass = 0; pass < (watch ? 2 : 1) && !stuck; pass++)
+            // The floor first with every driver; the small floor only where none is over it.
+            for (int pass = 0; pass < 2 && !stuck; pass++)
             for (boolean turnip : drivers(c, home)) {
                 boolean small = pass == 1;
                 // The frames go to this app's window through the relay the package carries for a
@@ -106,8 +135,11 @@ final class Gpu {
                     Log.i(TAG, "the GPU's host is up (" + (turnip ? "Turnip" : "the device's driver")
                             + (small ? ", for the apps alone" : "") + ")");
                     remember(c, home, turnip);
-                    List<String> o = options(c, home);
-                    if (small) Collections.addAll(o, "--gpu-not", "backboardd");
+                    boolean appsOnly = small && (watch || mode != Mode.FULL);
+                    List<String> o = options(c, home, small && !watch);
+                    if (appsOnly) Collections.addAll(o, "--gpu-not", "backboardd");
+                    note(log, "idroid-app: mode " + mode + ", " + (small ? "small floor" : "full floor")
+                            + (appsOnly ? ", apps on the GPU, window server on the CPU" : ""));
                     return o;
                 }
                 boolean ended = end(p);
@@ -139,9 +171,8 @@ final class Gpu {
         new File(dir, "tmp").mkdirs();
         log.delete();
         try {
-            boolean watch = Device.current(c) == Device.WATCH;
             boolean stuck = false;
-            for (int pass = 0; pass < (watch ? 2 : 1) && !stuck; pass++)
+            for (int pass = 0; pass < 2 && !stuck; pass++)
             for (boolean turnip : drivers(c, null)) {
                 List<String> cmd = new ArrayList<>();
                 cmd.add(host.getPath());
@@ -312,7 +343,7 @@ final class Gpu {
     }
 
     /** What scripts/boot-gpu.sh gives ikernel, and why, is said there. */
-    private static List<String> options(Context c, File home) {
+    private static List<String> options(Context c, File home, boolean slow) {
         List<String> o = new ArrayList<>();
         Collections.addAll(o, "--gpu", SOCKET);
         File cameraProvider = new File(home, "root/System/Library/MediaCapture/ISP.mediacapture");
@@ -327,8 +358,17 @@ final class Gpu {
         float fastest = 0;
         Display d = c.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
         if (d != null) for (Display.Mode m : d.getSupportedModes()) fastest = Math.max(fastest, m.getRefreshRate());
-        if (Math.round(fastest) > 60) Collections.addAll(o, "--refresh", String.valueOf(Math.round(fastest)));
+        // Under a phone's small floor iOS keeps its own 60: a weak GPU or the CPU composites.
+        if (!slow && Math.round(fastest) > 60) Collections.addAll(o, "--refresh", String.valueOf(Math.round(fastest)));
         return o;
+    }
+
+    private static void note(File log, String line) {
+        try (OutputStream out = new FileOutputStream(log, true)) {
+            out.write((line + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            Log.w(TAG, "cannot write the GPU's log", e);
+        }
     }
 
     /** The bundle's files (those under `from` in the package) into `to`, where they differ; false where the package has none. */

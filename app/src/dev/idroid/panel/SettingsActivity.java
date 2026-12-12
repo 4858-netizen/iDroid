@@ -137,7 +137,8 @@ public final class SettingsActivity extends Activity {
     private void main() {
         title.setText(R.string.settings_title);
         LinearLayout g = group(null);
-        updateDetail = row(g, getString(R.string.settings_update), getString(R.string.settings_version, version()), v -> checkUpdate());
+        updateDetail = row(g, UpdateCheck.ENABLED ? getString(R.string.settings_update) : "iDroid Mali",
+                getString(R.string.settings_version, version()), v -> { if (UpdateCheck.ENABLED) checkUpdate(); });
         if (checking) updateDetail.setText(R.string.update_checking);
         g = group(getString(R.string.settings_device));
         for (Device d : Device.values()) {
@@ -152,6 +153,20 @@ public final class SettingsActivity extends Activity {
                     getString(on ? R.string.settings_watch_charger_on : R.string.settings_watch_charger_off),
                     v -> { BatteryLink.setWatchOnCharger(this, !on); go(Page.MAIN); });
         }
+        g = group(null);
+        java.io.File home = Kernel.home(this);
+        Gpu.Mode mode = Gpu.mode(home);
+        int detail = mode == Gpu.Mode.OFF ? R.string.settings_gpu_off
+                : mode == Gpu.Mode.FULL ? R.string.settings_gpu_full : R.string.settings_gpu_auto;
+        row(g, getString(R.string.settings_gpu), getString(detail), v -> {
+            Gpu.Mode[] all = Gpu.Mode.values();
+            try {
+                Gpu.setMode(home, all[(mode.ordinal() + 1) % all.length]);
+            } catch (IOException e) {
+                android.widget.Toast.makeText(this, e.toString(), android.widget.Toast.LENGTH_LONG).show();
+            }
+            go(Page.MAIN);
+        });
         g = group(null);
         row(g, getString(R.string.settings_feedback), getString(R.string.settings_feedback_detail), v -> feedback());
         logsDetail = row(g, getString(R.string.settings_logs), getString(R.string.settings_logs_detail), v -> shareLogs());
