@@ -192,3 +192,4 @@ jobs:
             gh release create "$TAG" out/*.apk --title "iDroid ${TAG#v}" --latest --generate-notes \
               --verify-tag
           fi
+# Register APK workflow
