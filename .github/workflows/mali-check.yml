@@ -1,0 +1,32 @@
+# Tests of the reduced ("small") GPU floor in the real translator code, and a best-effort
+# run of its tests on a software Vulkan device. Neither is a test of Mali hardware.
+name: Mali check
+on:
+  push:
+    branches: [mali]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash   # pipefail: a failed test must not pass through tee
+jobs:
+  floor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pinned sources with the patches
+        run: scripts/gpu-sources.sh metal2vulkan
+      - name: Small floor tests (G57-like limits, no GPU involved)
+        run: |
+          cd work/src/metal2vulkan
+          rustup toolchain install
+          cargo test -p metal2vulkan-runtime --lib small_floor 2>&1 | tee floor.log
+          grep -E 'running [1-9]' floor.log   # fail if the filter matched no test
+      - name: All runtime tests on software Vulkan (informational)
+        continue-on-error: true
+        run: |
+          sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers spirv-tools
+          cd work/src/metal2vulkan
+          cargo test -p metal2vulkan-runtime
